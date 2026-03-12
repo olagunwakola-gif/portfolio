@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Olaziga • Creative Developer</title>
+
+  <!-- Favicon (add your own files) -->
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  
+  <style>
+    :root {
+      --bg: #0a0e17;
+      --text: #e2e8f0;
+      --accent: #00d4ff;
+      --glass: rgba(30, 41, 59, 0.45);
+      --blur: blur(16px);
+      --border: rgba(56, 189, 248, 0.18);
+      --shadow: 0 8px 32px rgba(0, 212, 255, 0.12);
+    }
+
+    [data-theme="light"] {
+      --bg: linear-gradient(135deg, #f0f9ff, #e0f2fe);
+      --text: #0f172a;
+      --accent: #0284c7;
+      --glass: rgba(255, 255, 255, 0.65);
+      --blur: blur(12px);
+      --border: rgba(2, 132, 199, 0.2);
+      --shadow: 0 8px 32px rgba(2, 132, 199, 0.15);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+      transition: background 0.6s ease;
+      scroll-behavior: smooth;
+    }
+
+    /* Background subtle gradient + mouse move parallax */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(0,212,255,0.08) 0%, transparent 50%);
+      pointer-events: none;
+      z-index: -2;
+      transition: all 0.4s ease;
+    }
+
+    header {
+      position: fixed;
+      top: 0;
+      width: 100%;
+      z-index: 100;
+      padding: 1.2rem 5%;
+      backdrop-filter: var(--blur);
+      -webkit-backdrop-filter: var(--blur);
+      background: var(--glass);
+      border-bottom: 1px solid var(--border);
+      transition: all 0.4s;
+    }
+
+    nav {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .logo {
+      font-size: 1.8rem;
+      font-weight: 800;
+      background: linear-gradient(90deg, var(--accent), #a5f3fc);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 2.8rem;
+      list-style: none;
+    }
+
+    .nav-links a {
+      color: var(--text);
+      text-decoration: none;
+      font-weight: 500;
+      position: relative;
+      transition: color 0.3s;
+    }
+
+    .nav-links a::after {
+      content: '';
+      position: absolute;
+      width: 0;
+      height: 2px;
+      bottom: -6px;
+      left: 0;
+      background: var(--accent);
+      transition: width 0.4s ease;
+    }
+
+    .nav-links a:hover::after,
+    .nav-links a.active::after { width: 100%; }
+
+    .nav-links a:hover,
+    .nav-links a.active { color: var(--accent); }
+
+    .theme-toggle {
+      background: none;
+      border: none;
+      font-size: 1.5rem;
+      cursor: pointer;
+      color: var(--text);
+      transition: transform 0.3s;
+    }
+
+    .theme-toggle:hover { transform: rotate(30deg); }
+
+    /* Mobile menu */
+    .menu-btn { display: none; font-size: 1.9rem; background: none; border: none; color: var(--text); cursor: pointer; }
+
+    @media (max-width: 768px) {
+      .nav-links {
+        position: absolute;
+        top: 100%;
+        left: 0; right: 0;
+        background: var(--glass);
+        backdrop-filter: var(--blur);
+        flex-direction: column;
+        align-items: center;
+        padding: 2rem 0;
+        transform: translateY(-120%);
+        transition: transform 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+      }
+      .nav-links.active { transform: translateY(0); }
+      .menu-btn { display: block; }
+    }
+
+    /* Sections */
+    section {
+      padding: 10rem 5% 6rem;
+      max-width: 1400px;
+      margin: 0 auto;
+      opacity: 0;
+      transform: translateY(60px);
+      transition: opacity 1s ease, transform 1s ease;
+    }
+
+    section.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    #home {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      position: relative;
+    }
+
+    .hero-text {
+      position: relative;
+      overflow: hidden;
+    }
+
+    h1 {
+      font-size: clamp(3.5rem, 10vw, 7.5rem);
+      line-height: 0.95;
+      margin-bottom: 1.2rem;
+    }
+
+    h1 span { color: var(--accent); }
+
+    .reveal-text {
+      display: inline-block;
+      animation: reveal 1.8s cubic-bezier(0.77,0,0.175,1) forwards;
+      animation-delay: 0.4s;
+    }
+
+    @keyframes reveal {
+      0%   { transform: translateX(-100%); }
+      50%  { transform: translateX(0); }
+      100% { transform: translateX(0); }
+    }
+
+    .subtitle {
+      font-size: 1.6rem;
+      max-width: 600px;
+      margin: 1.5rem auto 2.5rem;
+      opacity: 0.9;
+      animation: fadeInUp 1.2s ease forwards 1s;
+    }
+
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .btn {
+      padding: 1rem 2.8rem;
+      background: linear-gradient(45deg, var(--accent), #67e8f9);
+      color: white;
+      text-decoration: none;
+      border-radius: 50px;
+      font-weight: 600;
+      font-size: 1.1rem;
+      box-shadow: var(--shadow);
+      transition: all 0.4s;
+      border: none;
+      cursor: pointer;
+    }
+
+    .btn:hover {
+      transform: translateY(-6px) scale(1.05);
+      box-shadow: 0 20px 50px rgba(0,212,255,0.35);
+    }
+
+    h2 {
+      font-size: 3.2rem;
+      text-align: center;
+      margin-bottom: 4rem;
+      background: linear-gradient(90deg, var(--accent), #a5f3fc);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 2.5rem;
+    }
+
+    .card {
+      background: var(--glass);
+      backdrop-filter: var(--blur);
+      -webkit-backdrop-filter: var(--blur);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      overflow: hidden;
+      transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+      box-shadow: var(--shadow);
+      opacity: 0;
+      transform: translateY(40px);
+    }
+
+    .card.visible { opacity: 1; transform: translateY(0); }
+
+    .card:hover {
+      transform: translateY(-18px) scale(1.03);
+      box-shadow: 0 30px 70px rgba(0,212,255,0.25);
+    }
+
+    .card img {
+      width: 100%;
+      height: 240px;
+      object-fit: cover;
+      transition: transform 0.6s;
+    }
+
+    .card:hover img { transform: scale(1.12); }
+
+    .card-content {
+      padding: 2rem;
+    }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.8rem;
+      margin-top: 1.2rem;
+    }
+
+    .tag {
+      background: rgba(0,212,255,0.15);
+      color: var(--accent);
+      padding: 0.5rem 1.1rem;
+      border-radius: 50px;
+      font-size: 0.9rem;
+      border: 1px solid var(--border);
+    }
+
+    form {
+      max-width: 700px;
+      margin: 0 auto;
+      display: grid;
+      gap: 1.6rem;
+    }
+
+    input, textarea {
+      padding: 1.2rem;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: var(--glass);
+      backdrop-filter: var(--blur);
+      color: var(--text);
+      font-size: 1.1rem;
+      transition: all 0.3s;
+    }
+
+    input:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 4px rgba(0,212,255,0.2);
+    }
+
+    textarea { min-height: 180px; }
+
+    footer {
+      text-align: center;
+      padding: 4rem 1rem 2rem;
+      opacity: 0.8;
+      border-top: 1px solid var(--border);
+    }
+
+    .social-links {
+      margin: 3rem 0;
+      font-size: 2.2rem;
+    }
+
+    .social-links a {
+      color: var(--text);
+      margin: 0 1.4rem;
+      transition: all 0.4s;
+    }
+
+    .social-links a:hover { color: var(--accent); transform: translateY(-6px); }
+  </style>
+</head>
+<body data-theme="dark">
+
+  <header>
+    <nav>
+        <img src="../Screenshot 2026-03-10 142759.png" alt="ziga" style="width:50px; height:50px; border-radius:50%; object-fit:cover; margin-right:12px;">
+      <div class="logo">Olaziga</div>
+      <button class="menu-btn" aria-label="Menu"><i class="fas fa-bars"></i></button>
+      <ul class="nav-links">
+        <li><a href="#home" class="active">Home</a></li>
+        <li><a href="#about">About</a></li>
+        <li><a href="#projects">Projects</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+      <button class="theme-toggle" aria-label="Toggle theme"><i class="fas fa-moon"></i></button>
+    </nav>
+  </header>
+
+  <section id="home">
+    <img src="../Screenshot 2026-03-10 142759.png" alt="ziga" style="width:300px; height:300px; border-radius:50%; object-fit:cover; margin-bottom:1.5rem;">
+    <div class="hero-text">
+      <h1>Hi, I'm <span class="reveal-text">Olaziga</span></h1>
+    </div>
+    <p class="subtitle">Creative Frontend Developer crafting immersive digital experiences from Lagos.</p>
+    <a href="#projects" class="btn">Explore My Work →</a>
+  </section>
+
+  <section id="about">
+    <h2>About Me</h2>
+    <div style="max-width: 800px; margin: 0 auto; font-size: 1.2rem; text-align: center; line-height: 1.8;">
+      <p>I build fast, beautiful, and interactive web experiences with modern tools and clean code.</p>
+      <p style="margin: 1.5rem 0;">Focused on React, animations, performance, and turning ideas into pixel-perfect realities.</p>
+      <p>When not coding, I'm exploring Lagos streets, producing beats, or deep-diving into UI trends.</p>
+    </div>
+
+    <div class="social-links" style="text-align:center;">
+      <a href="https://github.com/yourusername" target="_blank"><i class="fab fa-github"></i></a>
+      <a href="https://x.com/yourusername" target="_blank"><i class="fab fa-x-twitter"></i></a>
+      <a href="https://linkedin.com/in/yourusername" target="_blank"><i class="fab fa-linkedin"></i></a>
+    </div>
+  </section>
+
+  <section id="projects">
+    <h2>My Projects</h2>
+    <div class="grid">
+      <div class="card">
+        <img src="https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=800" alt="Project">
+        <div class="card-content">
+          <h3>Neon Dashboard</h3>
+          <p>React • Tailwind • Recharts • Real-time data viz</p>
+          <div class="tags"><span class="tag">React</span><span class="tag">Tailwind</span><span class="tag">Dashboard</span></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <img src="../image_ac188796.png" alt="Project">
+        <div class="card-content">
+          <h3>3D Product Viewer</h3>
+          <p>Three.js • GSAP • Interactive 360° experience</p>
+          <div class="tags"><span class="tag">Three.js</span><span class="tag">Animation</span><span class="tag">WebGL</span></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <img src="https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=800" alt="Project">
+        <div class="card-content">
+          <h3>AI Chat Interface</h3>
+          <p>Next.js • Framer Motion • Dark/glass UI</p>
+          <div class="tags"><span class="tag">Next.js</span><span class="tag">AI</span><span class="tag">Glassmorphism</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact">
+    <h2>Let's Connect</h2>
+    <form id="contact-form">
+      <input type="text" placeholder="Your Name" required/>
+      <input type="email" placeholder="Email Address" required/>
+      <textarea placeholder="Your message or project idea..." required></textarea>
+      <button type="submit" class="btn">Send Message</button>
+    </form>
+  </section>
+
+  <footer>
+    <p>© 2026 Olaziga • Built with passion in Lagos</p>
+  </footer>
+
+  <script>
+    // Mobile menu
+    document.querySelector('.menu-btn').addEventListener('click', () => {
+      document.querySelector('.nav-links').classList.toggle('active');
+    });
+
+    // Active nav link
+    const sections = document.querySelectorAll('section');
+    const navLinks = document.querySelectorAll('.nav-links a');
+
+    window.addEventListener('scroll', () => {
+      let current = '';
+      sections.forEach(sec => {
+        const secTop = sec.offsetTop - 200;
+        if (scrollY >= secTop) current = sec.getAttribute('id');
+      });
+      navLinks.forEach(link => {
+        link.classList.remove('active');
+        if (link.getAttribute('href') === `#${current}`) link.classList.add('active');
+      });
+    });
+
+    // Theme toggle
+    const themeToggle = document.querySelector('.theme-toggle');
+    themeToggle.addEventListener('click', () => {
+      document.body.dataset.theme = document.body.dataset.theme === 'dark' ? 'light' : 'dark';
+      themeToggle.innerHTML = document.body.dataset.theme === 'dark' 
+        ? '<i class="fas fa-moon"></i>' 
+        : '<i class="fas fa-sun"></i>';
+    });
+
+    // Scroll reveal
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          if (entry.target.classList.contains('card')) {
+            entry.target.style.transitionDelay = Math.random() * 0.3 + 's';
+          }
+        }
+      });
+    }, { threshold: 0.15 });
+
+    document.querySelectorAll('section, .card').forEach(el => observer.observe(el));
+
+    // Mouse move background effect
+    document.addEventListener('mousemove', e => {8
+      const x = (e.clientX / window.innerWidth) * 100 + '%';
+      const y = (e.clientY / window.innerHeight) * 100 + '%';
+      document.body.style.setProperty('--mouse-x', x);
+      document.body.style.setProperty('--mouse-y', y);
+    });
+
+    // Fake form submit
+    document.getElementById('contact-form').addEventListener('submit', e => {
+      e.preventDefault();
+      alert("Message sent! (Demo — connect Formspree / EmailJS for real sending)");
+      e.target.reset();
+    });
+  </script>
+</body>
+</html>
